@@ -31,112 +31,178 @@ textarea{min-height:90px;resize:vertical}
 #state{font-weight:700;font-size:1.2rem}
 pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:12px;padding:12px}
 [hidden]{display:none!important}
+.row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.btn{font:inherit;font-weight:600;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}.btn[aria-pressed=true]{background:var(--soft);border-color:var(--acc)}.wide{width:100%;margin-top:12px}audio{width:100%;margin-top:8px}summary{cursor:pointer;font-weight:600}.item{border-top:1px solid var(--line);padding:12px 0}a{color:var(--acc)}
 </style>
 </head>
 <body>
 <main>
   <h1>Żartofon</h1>
-  <p class="sub">Telefon z żartem, który za Ciebie prowadzi AI. Na początku rozmowy przedstawia się jako AI.</p>
-  <div id="demo" class="banner" hidden><b>Tryb demo:</b> żadne prawdziwe połączenie nie zostanie wykonane. Dodaj klucze Vapi (patrz instrukcja), żeby dzwonić naprawdę.</div>
-  <form id="form" novalidate>
-    <section class="card"><h2>1. Wybierz telefon</h2><div id="tiles" class="grid"></div></section>
-    <section class="card"><h2>2. Uzupełnij szczegóły</h2>
-      <label for="number">Numer telefonu</label>
-      <input id="number" type="tel" inputmode="tel" placeholder="600 123 456" autocomplete="off">
-      <label for="name">Twoje imię</label>
-      <input id="name" type="text" maxlength="40" placeholder="np. Ola">
-      <label for="topic">Temat żartu</label>
-      <textarea id="topic" maxlength="600" placeholder="O czym ma być ta rozmowa?"></textarea>
-      <p class="hint" id="count"></p>
-      <label for="voice">Głos</label>
-      <select id="voice"><option value="marek">Męski (Marek)</option><option value="zofia">Żeński (Zofia)</option></select>
-      <div id="pwbox" hidden><label for="password">Hasło do strony</label><input id="password" type="password" autocomplete="current-password"></div>
-      <label class="check"><input id="consent" type="checkbox"><span>To znajoma osoba, która nie ma nic przeciwko takim telefonom.</span></label>
-    </section>
-    <button id="go" type="submit">📞 Zadzwoń</button>
-    <p id="error" role="alert"></p>
+  <p class="sub">Telefon z żartem prowadzony przez AI. Na początku mówi, że jest AI.</p>
+
+  <form id="login" class="card">
+    <h2>Zaloguj się kontem Vapi</h2>
+    <p class="hint">Załóż konto na <a href="https://dashboard.vapi.ai" target="_blank" rel="noopener">dashboard.vapi.ai</a>, otwórz API Keys i skopiuj <b>Private key</b>. Połączenia idą z Twojego konta i Twoich środków.</p>
+    <label for="key">Klucz prywatny Vapi</label>
+    <input id="key" type="password" autocomplete="off">
+    <label class="check"><input id="remember" type="checkbox"><span>Zapamiętaj na tym urządzeniu (tylko na własnym).</span></label>
+    <button class="btn wide">Zaloguj</button>
   </form>
-  <section id="result" class="card" hidden aria-live="polite">
-    <div id="state"></div>
-    <p id="reason" class="hint"></p>
-    <pre id="transcript" hidden></pre>
-  </section>
+
+  <div id="app" hidden>
+    <nav class="row">
+      <button type="button" class="btn" id="tabCall" aria-pressed="true">📞 Zadzwoń</button>
+      <button type="button" class="btn" id="tabHistory" aria-pressed="false">🎧 Historia i nagrania</button>
+      <button type="button" class="btn" id="logout">Wyloguj</button>
+    </nav>
+
+    <div id="viewCall">
+      <details id="import" class="card">
+        <summary>Dodaj numer z Twilio</summary>
+        <p class="hint">Potrzebny raz. Dane z panelu twilio.com trafiają do Twojego konta Vapi.</p>
+        <label for="tnum">Numer kupiony w Twilio</label><input id="tnum" type="tel" placeholder="+1 555 123 4567">
+        <label for="sid">Account SID</label><input id="sid" type="text" autocomplete="off">
+        <label for="token">Auth Token</label><input id="token" type="password" autocomplete="off">
+        <button type="button" class="btn wide" id="add">Dodaj numer</button>
+        <p class="hint" id="addMsg" role="status"></p>
+      </details>
+      <form id="form" novalidate>
+        <section class="card"><h2>1. Wybierz telefon</h2><div id="tiles" class="grid"></div></section>
+        <section class="card"><h2>2. Uzupełnij szczegóły</h2>
+          <label for="from">Dzwoń z numeru</label><select id="from"></select>
+          <label for="number">Numer telefonu odbiorcy</label><input id="number" type="tel" placeholder="600 123 456" autocomplete="off">
+          <label for="name">Twoje imię</label><input id="name" type="text" maxlength="40" placeholder="np. Ola">
+          <label for="topic">Temat żartu</label><textarea id="topic" maxlength="600" placeholder="O czym ma być ta rozmowa?"></textarea>
+          <label for="voice">Głos</label>
+          <select id="voice"><option value="marek">Męski (Marek)</option><option value="zofia">Żeński (Zofia)</option></select>
+          <label class="check"><input id="record" type="checkbox"><span>Nagraj rozmowę (AI uprzedzi o tym na początku).</span></label>
+          <label class="check"><input id="consent" type="checkbox"><span>To znajoma osoba, która nie ma nic przeciwko takim telefonom.</span></label>
+        </section>
+        <button id="go" type="submit">📞 Zadzwoń</button>
+      </form>
+      <section id="result" class="card" hidden aria-live="polite" style="margin-top:16px"></section>
+    </div>
+
+    <section id="viewHistory" class="card" hidden>
+      <h2>Ostatnie rozmowy</h2>
+      <button type="button" class="btn" id="refresh">Odśwież</button>
+      <div id="list"></div>
+    </section>
+  </div>
+  <p id="error" role="alert"></p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let selected = 'pizza', scenarios = [], timer, run = 0;
 const LABELS = {queued:'⏳ Łączenie…',scheduled:'⏳ Zaplanowane',ringing:'🔔 Dzwoni…','in-progress':'🗣️ Trwa rozmowa…',forwarding:'↪️ Przekazywanie…',ended:'✅ Rozmowa zakończona'};
+let key = '', selected = 'pizza', scenarios = [], own = '', timer, run = 0;
+const store = (s, f) => { try { return f(s === 'l' ? localStorage : sessionStorage); } catch { return null; } };
+
+function el(tag, text, cls){ const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+async function api(path, body){
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: {'x-vapi-key': key}})
+    .catch(() => { throw new Error('Brak połączenia z serwerem.'); });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Błąd ' + r.status);
+  return r.headers.get('content-type').startsWith('application/json') ? r.json() : r.blob();
+}
+const showError = e => $('error').textContent = e ? e.message : '';
+
+async function loadNumbers(){
+  const list = await api('/api/numbers');
+  $('from').replaceChildren(...list.map(n => { const o = el('option', n.label); o.value = n.id; return o; }));
+  if (!list.length){ const o = el('option', 'Brak numeru - dodaj go wyżej'); o.value = ''; $('from').append(o); $('import').open = true; }
+}
+async function login(value){
+  key = value.trim(); showError();
+  await loadNumbers();
+  store('s', s => s.setItem('vapiKey', key));
+  if ($('remember').checked) store('l', s => s.setItem('vapiKey', key));
+  $('login').hidden = true; $('app').hidden = false; $('key').value = '';
+}
+$('login').onsubmit = e => { e.preventDefault(); login($('key').value).catch(showError); };
+$('logout').onclick = () => { store('s', s => s.removeItem('vapiKey')); store('l', s => s.removeItem('vapiKey')); location.reload(); };
+
+$('add').onclick = async () => {
+  $('add').disabled = true; $('addMsg').textContent = 'Dodaję…';
+  try{
+    await api('/api/numbers', {number: $('tnum').value, sid: $('sid').value, token: $('token').value});
+    $('token').value = ''; await loadNumbers(); $('addMsg').textContent = 'Numer dodany.';
+  }catch(e){ $('addMsg').textContent = e.message; }
+  $('add').disabled = false;
+};
 
 function pick(id){
   selected = id;
-  const s = scenarios.find(x => x.id === id);
   document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-pressed', t.dataset.id === id));
-  $('topic').value = id === 'wlasny' ? own : s.topic;
-  count();
+  $('topic').value = id === 'wlasny' ? own : scenarios.find(x => x.id === id).topic;
 }
-let own = '';
-const count = () => $('count').textContent = $('topic').value.length + ' / 600 znaków';
-$('topic').oninput = () => { if (selected === 'wlasny') own = $('topic').value; count(); };
-try{ $('name').value = localStorage.getItem('name') || ''; }catch{}
-$('name').onchange = () => { try{ localStorage.setItem('name', $('name').value); }catch{} };
+$('topic').oninput = () => { if (selected === 'wlasny') own = $('topic').value; };
 
-async function init(){
-  const cfg = await (await fetch('/api/config')).json();
-  scenarios = cfg.scenarios;
-  $('demo').hidden = !cfg.demo;
-  $('pwbox').hidden = !cfg.needsPassword;
-  for (const s of scenarios){
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tile'; b.dataset.id = s.id;
-    for (const [tag, text] of [['i',s.icon],['b',s.title],['span',s.desc]]){
-      const el = document.createElement(tag); el.textContent = text; b.append(el);
-    }
-    b.onclick = () => pick(s.id);
-    $('tiles').append(b);
-  }
-  pick(selected);
+function recordingButton(id){
+  const box = el('div'), b = el('button', '▶ Wczytaj nagranie', 'btn'); b.type = 'button';
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = 'Wczytuję…';
+    try{
+      const url = URL.createObjectURL(await api('/api/call/' + id + '/recording'));
+      const a = el('audio'); a.controls = true; a.src = url;
+      const d = el('a', '⬇ Pobierz nagranie'); d.href = url; d.download = 'rozmowa-' + id + '.wav';
+      box.replaceChildren(a, d);
+    }catch(e){ b.disabled = false; b.textContent = 'Spróbuj ponownie za chwilę'; showError(e); }
+  };
+  box.append(b); return box;
 }
-
-const headers = () => ({'Content-Type':'application/json','x-app-password':encodeURIComponent($('password').value)});
+function callView(c, title){
+  const box = el('div', '', 'item');
+  box.append(el('b', title));
+  if (c.endedReason) box.append(el('p', 'Powód zakończenia: ' + c.endedReason, 'hint'));
+  if (c.transcript) box.append(el('pre', c.transcript));
+  if (c.status === 'ended') box.append(recordingButton(c.id));
+  return box;
+}
 
 async function poll(id, mine, errors = 0){
   if (mine !== run) return;
   try{
-    const r = await fetch('/api/call/' + id, {headers: headers()});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    $('state').textContent = (d.demo ? 'SYMULACJA: ' : '') + (LABELS[d.status] || d.status);
-    $('reason').textContent = d.endedReason ? 'Powód zakończenia: ' + d.endedReason : '';
-    $('transcript').textContent = d.transcript || '';
-    $('transcript').hidden = !d.transcript;
-    if (d.status === 'ended'){ $('go').disabled = false; return; }
+    const c = await api('/api/call/' + id);
+    $('result').replaceChildren(callView(c, LABELS[c.status] || c.status));
+    if (c.status === 'ended'){ $('go').disabled = false; return; }
     errors = 0;
-  }catch(e){
-    $('reason').textContent = e.message;
-    if (++errors >= 5){ $('go').disabled = false; return; }
-  }
-  timer = setTimeout(() => poll(id, mine, errors), 1500);
+  }catch(e){ showError(e); if (++errors >= 5){ $('go').disabled = false; return; } }
+  timer = setTimeout(() => poll(id, mine, errors), 2000);
 }
-
 $('form').onsubmit = async e => {
-  e.preventDefault();
-  clearTimeout(timer); run++;
-  $('error').textContent = ''; $('result').hidden = true; $('go').disabled = true;
+  e.preventDefault(); clearTimeout(timer); run++; showError(); $('go').disabled = true; $('result').hidden = true;
   try{
-    const r = await fetch('/api/call', {method:'POST', headers: headers(), body: JSON.stringify({
-      scenario: selected, number: $('number').value, name: $('name').value,
-      topic: $('topic').value, voice: $('voice').value, consent: $('consent').checked })});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    $('state').textContent = '⏳ Łączenie…'; $('reason').textContent = ''; $('transcript').hidden = true;
-    $('result').hidden = false; $('result').scrollIntoView({behavior:'smooth', block:'nearest'});
-    poll(d.id, run);
-  }catch(err){
-    $('error').textContent = err.message === 'Failed to fetch' ? 'Brak połączenia z serwerem.' : err.message;
-    $('go').disabled = false;
-  }
+    const d = await api('/api/call', {phoneNumberId: $('from').value, scenario: selected, number: $('number').value,
+      name: $('name').value, topic: $('topic').value, voice: $('voice').value, consent: $('consent').checked, record: $('record').checked});
+    $('result').replaceChildren(el('b', LABELS.queued)); $('result').hidden = false; poll(d.id, run);
+  }catch(err){ showError(err); $('go').disabled = false; }
 };
-init().catch(() => $('error').textContent = 'Nie udało się wczytać strony. Odśwież ją.');
+
+async function history(){
+  showError(); $('list').replaceChildren(el('p', 'Wczytuję…', 'hint'));
+  try{
+    const calls = await api('/api/calls');
+    $('list').replaceChildren(...calls.map(c => callView(c,
+      [c.createdAt && new Date(c.createdAt).toLocaleString('pl-PL'), c.number, LABELS[c.status] || c.status].filter(Boolean).join(' · '))));
+    if (!calls.length) $('list').append(el('p', 'Nie ma jeszcze rozmów.', 'hint'));
+  }catch(e){ $('list').replaceChildren(); showError(e); }
+}
+function tab(h){
+  $('viewCall').hidden = h; $('viewHistory').hidden = !h;
+  $('tabCall').setAttribute('aria-pressed', !h); $('tabHistory').setAttribute('aria-pressed', h);
+  if (h) history();
+}
+$('tabCall').onclick = () => tab(false); $('tabHistory').onclick = () => tab(true); $('refresh').onclick = history;
+
+(async () => {
+  scenarios = await api('/api/scenarios');
+  for (const s of scenarios){
+    const b = el('button', '', 'tile'); b.type = 'button'; b.dataset.id = s.id;
+    b.append(el('i', s.icon), el('b', s.title), el('span', s.desc)); b.onclick = () => pick(s.id); $('tiles').append(b);
+  }
+  pick(selected);
+  const saved = store('s', s => s.getItem('vapiKey')) || store('l', s => s.getItem('vapiKey'));
+  if (saved) await login(saved);
+})().catch(showError);
 </script>
 </body>
 </html>
