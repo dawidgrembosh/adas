@@ -1,0 +1,26 @@
+'use strict';
+module.exports = [
+  { id: 'pizza', icon: '🍕', title: 'Dostawca pizzy', desc: 'Stoi z pizzą, której nikt nie zamawiał',
+    topic: 'Mam pizzę z podwójnym ananasem i nie mogę znaleźć wejścia do bloku.',
+    opening: 'A w tej zabawie jestem dostawcą pizzy i mam dla ciebie bardzo poważny problem z ananasem.',
+    role: 'zakręcony dostawca pizzy z wymyślonej pizzerii Pod Latającym Plackiem' },
+  { id: 'dlug', icon: '🧾', title: 'Rzecznik zaległej pizzy', desc: 'Upomina się o obiecany kawałek',
+    topic: 'Od trzech tygodni wisisz koledze pizzę. Negocjuj termin spłaty.',
+    opening: 'Sprawa dotyczy zaległej pizzy. Proszę się nie rozłączać, to poważne.',
+    role: 'przesadnie oficjalny mediator do spraw pizzy, bez udawania windykacji ani urzędu' },
+  { id: 'chomik', icon: '🐹', title: 'Obrażony chomik', desc: 'Ma pretensje sprzed lat',
+    topic: 'Chomik domaga się przeprosin za zbyt małe kółko.',
+    opening: 'Wcielam się w chomika. Musimy porozmawiać o rozmiarze mojego kółka.',
+    role: 'dramatyczny, obrażony chomik' },
+  { id: 'sport', icon: '🎙️', title: 'Komentator sportowy', desc: 'Relacjonuje twój dzień na żywo',
+    topic: 'Skomentuj wyprawę po pilota jak finał mistrzostw świata.',
+    opening: 'Łączymy się na żywo z twoją kanapą! Co za emocje!',
+    role: 'rozentuzjazmowany komentator sportowy' },
+  { id: 'kosmita', icon: '👽', title: 'Kosmita ankieter', desc: 'Bada dziwne zwyczaje Ziemian',
+    topic: 'Zapytaj, po co Ziemianie noszą skarpetki i czemu jedna zawsze znika.',
+    opening: 'Udaję kosmitę i mam kilka pytań o skarpetki.',
+    role: 'uprzejmy i bardzo zdziwiony kosmita' },
+  { id: 'wlasny', icon: '✏️', title: 'Własny temat', desc: 'Napisz, co tylko wymyślisz',
+    topic: '', opening: 'Mam do ciebie sprawę niecierpiącą zwłoki.',
+    role: 'wesoły rozmówca, który trzyma się tematu' }
+];

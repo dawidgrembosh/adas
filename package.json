@@ -1,0 +1,8 @@
+{
+  "name": "zartofon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telefony z żartem prowadzone przez AI",
+  "scripts": { "start": "node server.js", "test": "node --test test/server.test.js" },
+  "engines": { "node": ">=20" }
+}
